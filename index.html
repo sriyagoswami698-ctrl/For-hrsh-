@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Favorite Person ❤️</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&family=Pacifico&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <style>
+        :root { --pink: #ff85a2; --red: #ff4d6d; --bg: #fff0f3; }
+        body { margin: 0; padding: 0; font-family: 'Quicksand', sans-serif; background: var(--bg); overflow-x: hidden; }
+        
+        /* Game Screen Styles */
+        .screen { display: none; flex-direction: column; align-items: center; text-align: center; background: white; padding: 30px; border-radius: 25px; box-shadow: 0 10px 30px rgba(255,77,109,0.2); width: 85%; max-width: 400px; animation: slideUp 0.5s ease; position: relative; margin: 10vh auto; }
+        .active { display: flex; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+        
+        h1.game-title { font-family: 'Dancing Script', cursive; color: var(--red); font-size: 2.2rem; margin-bottom: 10px; }
+        .game-btn { background: var(--red); color: white; border: none; padding: 12px 25px; border-radius: 50px; cursor: pointer; font-weight: 600; margin-top: 15px; transition: 0.3s; }
+        .game-btn:hover { transform: scale(1.1); background: #e63946; }
+        .game-input { padding: 12px; border: 2px solid var(--pink); border-radius: 10px; width: 80%; text-align: center; margin: 10px 0; outline: none; }
+        
+        /* Tic Tac Toe */
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 20px 0; }
+        .cell { width: 80px; height: 80px; background: #ffe5ec; border: 2px solid var(--pink); display: flex; justify-content: center; align-items: center; font-size: 2rem; cursor: pointer; color: var(--red); border-radius: 15px; font-weight: bold; }
+        
+        /* Agreement */
+        .check-item { text-align: left; width: 100%; margin: 8px 0; font-size: 0.85rem; display: flex; align-items: center; }
+        .check-item input { width: auto; margin-right: 10px; accent-color: var(--red); transform: scale(1.2); }
+        
+        /* Final Proposal */
+        .btn-wrap { position: relative; height: 200px; width: 100%; margin-top: 20px; }
+        #no-btn { position: absolute; left: 50%; transform: translateX(30px); z-index: 10; }
+        #yes-btn { position: absolute; left: 50%; transform: translateX(-100px); z-index: 5; }
+
+        .floating-heart { position: fixed; color: var(--pink); pointer-events: none; animation: floatUp 4s linear forwards; z-index: 100; }
+        @keyframes floatUp { 0% { transform: translateY(100vh); opacity: 1; } 100% { transform: translateY(-10vh); opacity: 0; } }
+
+        /* Website 2 Specific Tweaks */
+        #final-celebration { display: none; }
+        .script-font { font-family: 'Dancing Script', cursive; }
+        .pacifico-font { font-family: 'Pacifico', cursive; }
+        .glass-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="selection:bg-rose-200">
+
+    <div id="game-container">
+        <div id="s1" class="screen active">
+            <h1 class="game-title">Welcome ✨</h1>
+            <p>Unlock Srii's heart...</p>
+            <input type="password" id="pw" class="game-input" placeholder="Hint: Password starts with 'l'">
+            <p id="pw-err" style="color:red; font-size:0.8rem; display:none;">Wrong password, try again ❤️</p>
+            <button class="game-btn" onclick="login()">Unlock 🔐</button>
+        </div>
+
+        <div id="s2" class="screen">
+            <h1 class="game-title">Level: Impossible Boss 🎮</h1>
+            <p>You must draw or win against Srii!</p>
+            <div class="grid" id="board"></div>
+            <button id="next-2" class="game-btn" style="display:none;" onclick="go(3)">Next Level ❤️</button>
+        </div>
+
+        <div id="s3" class="screen">
+            <div id="q1">
+                <h1 class="game-title">Question 1 💌</h1>
+                <p>Kiske nakhre zyada hai?</p>
+                <button class="game-btn" onclick="alert('Wrong! 🙄')">Srii</button>
+                <button class="game-btn" onclick="document.getElementById('q1').style.display='none'; document.getElementById('q2').style.display='block'">Hrsh</button>
+            </div>
+            <div id="q2" style="display:none;">
+                <h1 class="game-title">Question 2 💌</h1>
+                <p>Who is the boss?</p>
+                <button class="game-btn" onclick="alert('Wrong! 🙄')">Joru</button>
+                <button class="game-btn" onclick="go(4)">Malkin</button>
+            </div>
+        </div>
+
+        <div id="s4" class="screen">
+            <h1 class="game-title">Agreement Paper 📝</h1>
+            <div class="check-item"><input type="checkbox" class="cb"> Srii ki hukum maanoge</div>
+            <div class="check-item"><input type="checkbox" class="cb"> Srii ko uski galti pe bhi sorry bologe</div>
+            <div class="check-item"><input type="checkbox" class="cb"> Srii se zyada gussa nahi karoge</div>
+            <div class="check-item"><input type="checkbox" class="cb"> Chhod ke kabhi nahi jaoge</div>
+            <div class="check-item"><input type="checkbox" class="cb"> Srii ko pyari kissi doge — daily 💋</div>
+            <button class="game-btn" onclick="sign()">Sign Here ✍️</button>
+        </div>
+
+        <div id="s5" class="screen">
+            <h1 class="game-title">Will you be my Valentine? 💘</h1>
+            <div class="btn-wrap">
+                <button id="yes-btn" class="game-btn" onclick="celebrate()">YES 💖</button>
+                <button id="no-btn" class="game-btn" onmouseover="moveNo()" onclick="noMsg()">NO 😒</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="final-celebration">
+        <div id="surprise-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm hidden opacity-0" onclick="closeModal(event)">
+            <div class="pop-up-content relative bg-white p-4 rounded-3xl shadow-2xl max-w-sm w-full mx-4 border-4 border-rose-200">
+                <button onclick="closeModal(event)" class="absolute -top-4 -right-4 bg-rose-500 text-white rounded-full p-2 shadow-lg hover:bg-rose-600 transition z-10">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+                <div class="rounded-2xl overflow-hidden">
+                    <img id="surprise-gif" src="https://i.pinimg.com/originals/57/e1/6f/57e16f2642326d5b8f627ea467121117.gif" alt="Surprise Gif" class="w-full h-auto object-cover">
+                </div>
+                <p class="text-center text-rose-500 font-bold pacifico-font text-2xl mt-4">For You! ❤️</p>
+            </div>
+        </div>
+
+        <div id="bg-hearts-container" class="fixed inset-0 pointer-events-none overflow-hidden h-full w-full"></div>
+
+        <main class="container mx-auto px-4 py-8 min-h-screen flex flex-col items-center relative z-10">
+            <nav class="w-full relative flex justify-center items-center py-4 mb-10">
+                <div class="text-4xl md:text-5xl font-bold script-font text-rose-500 text-center">Srii loves you handsome hubbyy</div>
+            </nav>
+
+            <section class="flex flex-col items-center justify-center text-center max-w-4xl mx-auto">
+                <div class="relative mb-8 flex flex-col items-center">
+                    <div class="w-64 h-64 md:w-80 md:h-80 rounded-full bg-rose-100 flex items-center justify-center shadow-inner relative overflow-hidden ring-4 ring-white ring-offset-4 ring-offset-rose-50">
+                        <img src="https://i.pinimg.com/originals/5c/e5/8c/5ce58c32dae1aa57790eb72ba4db098e.gif" class="w-full h-full object-cover">
+                    </div>
+                    <p class="text-3xl text-rose-500 font-bold pacifico-font mt-4">Us Together</p>
+                </div>
+
+                <div class="h-24 flex items-center justify-center">
+                    <h1 class="text-4xl md:text-6xl font-bold text-rose-500"><span id="typewriter"></span></h1>
+                </div>
+
+                <button onclick="revealSurprise()" class="px-8 py-4 bg-gradient-to-r from-rose-400 to-pink-500 text-white rounded-full font-bold text-lg shadow-lg hover:scale-105 transition-all">
+                    Click for a Surprise 🎁
+                </button>
+            </section>
+
+            <section id="hidden-content" class="w-full max-w-4xl mx-auto mt-16 px-4">
+                <div class="glass-card rounded-3xl p-8 text-center shadow-xl mb-12">
+                    <h2 class="text-4xl text-rose-600 mb-8 pacifico-font">Reasons to Smile</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white/80 p-6 rounded-2xl border border-rose-100">
+                            <div class="text-4xl mb-2">✨</div>
+                            <h3 class="text-xl font-bold text-rose-500">You Matter</h3>
+                            <p class="text-slate-600 text-sm">Your presence makes the world a brighter place.</p>
+                        </div>
+                        <div class="bg-white/80 p-6 rounded-2xl border border-rose-100">
+                            <div class="text-4xl mb-2">💖</div>
+                            <h3 class="text-xl font-bold text-rose-500">You are Loved</h3>
+                            <p class="text-slate-600 text-sm">More than you know, by more people than you think.</p>
+                        </div>
+                        <div class="bg-white/80 p-6 rounded-2xl border border-rose-100">
+                            <div class="text-4xl mb-2">🌟</div>
+                            <h3 class="text-xl font-bold text-rose-500">You are Enough</h3>
+                            <p class="text-slate-600 text-sm">Just as you are. Simply beautiful.</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-16 text-center w-full max-w-md mx-auto bg-rose-50/50 p-6 rounded-2xl border border-rose-100">
+                        <label class="text-rose-500 font-bold text-3xl script-font">How much do I love you?</label>
+                        <input type="range" min="0" max="100" value="100" class="w-full h-2 bg-rose-200 rounded-lg appearance-none cursor-pointer accent-rose-500" id="love-meter">
+                        <p id="meter-text" class="text-sm text-rose-500 mt-3 font-semibold">Try to lower it... I dare you! 😉</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // --- Navigation Logic ---
+        function go(n) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('s' + n).classList.add('active');
+            if(n === 2) initGame();
+        }
+
+        function login() {
+            if(document.getElementById('pw').value.toLowerCase() === 'love') go(2);
+            else document.getElementById('pw-err').style.display = 'block';
+        }
+
+        // --- UNBEATABLE Tic Tac Toe (Minimax) ---
+        let b = ["","","","","","","","",""];
+        const player = "X";
+        const ai = "O";
+
+        function initGame() {
+            const boardEl = document.getElementById('board');
+            boardEl.innerHTML = '';
+            b = ["","","","","","","","",""];
+            b.forEach((v, i) => {
+                const c = document.createElement('div');
+                c.className = 'cell'; c.onclick = () => playerMove(i);
+                boardEl.appendChild(c);
+            });
+            document.getElementById('next-2').style.display = 'none';
+        }
+
+        function playerMove(i) {
+            if(b[i] === "") {
+                b[i] = player; render();
+                if(checkWin(b, player)) { endGame(); return; }
+                if(checkDraw()) return;
+                setTimeout(aiMove, 400);
+            }
+        }
+
+        function aiMove() {
+            let bestScore = -Infinity;
+            let move;
+            for(let i=0; i<9; i++) {
+                if(b[i] === "") {
+                    b[i] = ai;
+                    let score = minimax(b, 0, false);
+                    b[i] = "";
+                    if(score > bestScore) {
+                        bestScore = score;
+                        move = i;
+                    }
+                }
+            }
+            b[move] = ai; render();
+            if(checkWin(b, ai)) { alert("Srii won! No one can beat Srii! 😜 Try again."); resetBoard(); }
+            else { checkDraw(); }
+        }
+
+        function minimax(board, depth, isMaximizing) {
+            if (checkWin(board, ai)) return 10;
+            if (checkWin(board, player)) return -10;
+            if (!board.includes("")) return 0;
+
+            if (isMaximizing) {
+                let bestScore = -Infinity;
+                for(let i=0; i<9; i++) {
+                    if(board[i] === "") {
+                        board[i] = ai;
+                        let score = minimax(board, depth + 1, false);
+                        board[i] = "";
+                        bestScore = Math.max(score, bestScore);
+                    }
+                }
+                return bestScore;
+            } else {
+                let bestScore = Infinity;
+                for(let i=0; i<9; i++) {
+                    if(board[i] === "") {
+                        board[i] = player;
+                        let score = minimax(board, depth + 1, true);
+                        board[i] = "";
+                        bestScore = Math.min(score, bestScore);
+                    }
+                }
+                return bestScore;
+            }
+        }
+
+        function render() { document.querySelectorAll('.cell').forEach((c, i) => c.innerText = b[i]); }
+        function checkWin(board, p) {
+            const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+            return wins.some(s => s.every(i => board[i] === p));
+        }
+        function checkDraw() {
+            if(!b.includes("") && !checkWin(b, player) && !checkWin(b, ai)) {
+                alert("It's a draw! Srii is impressed. Next level unlocked! ❤️");
+                endGame();
+                return true;
+            }
+            return false;
+        }
+        function resetBoard() { initGame(); }
+        function endGame() { document.getElementById('next-2').style.display='block'; }
+
+        // --- Agreement Logic ---
+        function sign() {
+            if(Array.from(document.querySelectorAll('.cb')).every(c => c.checked)) {
+                alert("Okay good 😌"); go(5);
+            } else alert("Tick all boxes first! 😤");
+        }
+
+        // --- No Button Logic ---
+        let msgIdx = 0;
+        const msgs = ["Please again 🥺", "Aree please na yrr 😭", "Jaan maan jao na 💕", "Nobody loves me... 😭"];
+        function noMsg() { alert(msgs[msgIdx]); if(msgIdx < msgs.length - 1) msgIdx++; moveNo(); }
+        function moveNo() {
+            const no = document.getElementById('no-btn');
+            const yes = document.getElementById('yes-btn');
+            no.style.left = Math.random() * 80 + '%';
+            no.style.top = Math.random() * 70 + '%';
+            let s = parseFloat(window.getComputedStyle(yes).fontSize);
+            yes.style.fontSize = (s + 5) + "px";
+        }
+
+        // --- BRIDGE TO WEBSITE 2 ---
+        function celebrate() {
+            document.getElementById('game-container').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            document.getElementById('final-celebration').style.display = 'block';
+            setTimeout(type, 1000);
+            fireConfetti();
+        }
+
+        // --- Website 2 Content Logic ---
+        const typewriterElement = document.getElementById('typewriter');
+        const phrases = ["Happy Valentine's Day!", "You are my world.", "I Love You Forever! ❤️"];
+        let pIdx = 0, charIdx = 0, isDeleting = false;
+
+        function type() {
+            const current = phrases[pIdx];
+            typewriterElement.textContent = isDeleting ? current.substring(0, charIdx--) : current.substring(0, charIdx++);
+            let speed = isDeleting ? 50 : 100;
+            if (!isDeleting && charIdx === current.length + 1) { isDeleting = true; speed = 2000; }
+            else if (isDeleting && charIdx === 0) { isDeleting = false; pIdx = (pIdx + 1) % phrases.length; speed = 500; }
+            setTimeout(type, speed);
+        }
+
+        function revealSurprise() {
+            const modal = document.getElementById('surprise-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.remove('opacity-0'), 10);
+            fireConfetti();
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('surprise-modal');
+            modal.classList.add('opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 500);
+        }
+
+        function fireConfetti() {
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#ff85a2', '#ff4d6d'] });
+        }
+
+        // Floating Hearts
+        setInterval(() => {
+            const h = document.createElement('div');
+            h.className = 'floating-heart'; h.innerHTML = '❤️';
+            h.style.left = Math.random() * 100 + 'vw';
+            h.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), 4000);
+        }, 500);
+
+        // Love Meter Lock
+        const loveMeter = document.getElementById('love-meter');
+        loveMeter.addEventListener('input', function() {
+            this.value = 100;
+            document.getElementById('meter-text').textContent = "Nice try! My love is unbreakable! 🔒";
+        });
+    </script>
+</body>
+</html>
